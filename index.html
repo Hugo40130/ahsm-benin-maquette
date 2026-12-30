@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AHSM Bénin — Agir ensemble au Bénin pour l'éducation et l'accès à l'eau</title>
+  <meta name="claude:search" content="Maquette de refonte du site internet d'une association de solidarité internationale basée au Pays Basque et active au Bénin. Page unique avec présentation, actions sur le terrain en onglets, appel aux bénévoles étudiants avec formulaire, choix du montant de don et contact. Style chaleureux vert forêt et terre cuite, photos de missions." />
+  <meta name="description" content="AHSM Bénin, association de solidarité internationale basée à Cambo-les-Bains (Pays Basque), mène des missions concrètes au Bénin : éducation, accès à l'eau potable, vie locale." />
+
+  <!-- =========================================================
+       OUTILS UTILISÉS (chargés depuis Internet)
+       - Tailwind CSS : la mise en forme (classes dans le HTML)
+       - Lucide Icons : les icônes (balises <i data-lucide="...">)
+       - Google Fonts : Plus Jakarta Sans (titres) et Inter (texte)
+       ========================================================= -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    /* =========================================================
+       PALETTE DE COULEURS — à modifier ici, et tout le site suit.
+       sable  : fond principal (blanc cassé)
+       foret  : couleur principale (confiance, ancrage)
+       ocre   : couleur d'accent (boutons d'action)
+       encre  : couleur des textes
+       ========================================================= */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sable: '#FAF8F5',
+            foret: { DEFAULT: '#1E4D3B', fonce: '#163A2C', clair: '#E7EFEA' },
+            ocre:  { DEFAULT: '#D97736', fonce: '#BF6328', clair: '#FBEDE3' },
+            encre: '#1F2937'
+          },
+          fontFamily: {
+            titre: ['"Plus Jakarta Sans"', 'sans-serif'],
+            corps: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+    // Indique que le JavaScript fonctionne (sert aux animations d'apparition)
+    document.documentElement.classList.add('js');
+  </script>
+
+  <style>
+    /* ---------- Réglages généraux ---------- */
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; }
+    /* Décale les ancres pour que la barre de menu fixe ne cache pas les titres */
+    section[id] { scroll-margin-top: 5rem; }
+
+    /* ---------- Apparition douce des sections au défilement ---------- */
+    .js .apparition { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .js .apparition.visible { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .js .apparition { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ---------- Fenêtres modales (popup) ---------- */
+    .modale { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility 0s linear .25s; }
+    .modale.ouverte { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s ease; }
+    .modale .boite { transform: translateY(16px) scale(.98); transition: transform .25s ease; }
+    .modale.ouverte .boite { transform: none; }
+
+    /* ---------- Menu mobile (burger) ---------- */
+    #menu-mobile { max-height: 0; overflow: hidden; transition: max-height .35s ease; }
+    #menu-mobile.ouvert { max-height: 30rem; }
+
+    /* ---------- Onglets « Nos actions » ---------- */
+    .onglet[aria-selected="true"] { background: #1E4D3B; color: #fff; border-color: #1E4D3B; }
+    .panneau { display: none; }
+    .panneau.actif { display: grid; animation: fondu .4s ease; }
+    @keyframes fondu { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* ---------- Boutons de montant de don ---------- */
+    .montant[aria-pressed="true"] { background: #D97736; color: #fff; border-color: #D97736; }
+
+    /* ---------- Légende posée sur les photos ---------- */
+    .legende { backdrop-filter: blur(6px); }
+  </style>
+</head>
+
+<body class="bg-sable text-encre antialiased" style="color-scheme:light">
+
+<!-- =====================================================================
+     1. BARRE DE NAVIGATION (fixe en haut de l'écran)
+     ===================================================================== -->
+<header id="entete" class="fixed inset-x-0 top-0 z-40 transition-all duration-300">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8" aria-label="Menu principal">
+    <!-- Logo : remplacer le pictogramme par le vrai logo (balise <img>) si besoin -->
+    <a href="#accueil" class="flex items-center gap-2.5">
+      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-foret text-white">
+        <i data-lucide="hand-heart" class="h-5 w-5"></i>
+      </span>
+      <span class="font-titre text-lg font-extrabold tracking-tight text-foret">AHSM <span class="text-ocre">Bénin</span></span>
+    </a>
+
+    <!-- Liens (ordinateur) -->
+    <ul class="hidden items-center gap-7 text-sm font-medium lg:flex">
+      <li><a href="#association" class="hover:text-ocre transition">L'association</a></li>
+      <li><a href="#actions" class="hover:text-ocre transition">Nos actions</a></li>
+      <li><a href="#benevolat" class="hover:text-ocre transition">Bénévolat &amp; Étudiants</a></li>
+      <li><a href="#soutenir" class="hover:text-ocre transition">Partenaires</a></li>
+      <li><a href="#contact" class="hover:text-ocre transition">Contact</a></li>
+    </ul>
+
+    <div class="flex items-center gap-3">
+      <button type="button" data-ouvrir="modale-don" class="hidden sm:inline-flex items-center gap-2 rounded-full bg-ocre px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-ocre-fonce hover:shadow-md">
+        <i data-lucide="heart" class="h-4 w-4"></i> Faire un don
+      </button>
+      <!-- Bouton burger (téléphone) -->
+      <button id="bouton-burger" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-foret hover:bg-foret-clair lg:hidden" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-mobile">
+        <i data-lucide="menu" class="h-6 w-6"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Menu déroulant (téléphone) -->
+  <div id="menu-mobile" class="bg-white/95 backdrop-blur lg:hidden">
+    <ul class="space-y-1 px-5 pb-5 pt-1 text-base font-medium">
+      <li><a href="#association" class="block rounded-lg px-3 py-2.5 hover:bg-foret-clair">L'association</a></li>
+      <li><a href="#actions" class="block rounded-lg px-3 py-2.5 hover:bg-foret-clair">Nos actions</a></li>
+      <li><a href="#benevolat" class="block rounded-lg px-3 py-2.5 hover:bg-foret-clair">Bénévolat &amp; Étudiants</a></li>
+      <li><a href="#soutenir" class="block rounded-lg px-3 py-2.5 hover:bg-foret-clair">Partenaires</a></li>
+      <li><a href="#contact" class="block rounded-lg px-3 py-2.5 hover:bg-foret-clair">Contact</a></li>
+      <li class="pt-2">
+        <button type="button" data-ouvrir="modale-don" class="flex w-full items-center justify-center gap-2 rounded-full bg-ocre px-5 py-3 font-semibold text-white">
+          <i data-lucide="heart" class="h-4 w-4"></i> Faire un don
+        </button>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<main>
+
+<!-- =====================================================================
+     2. HERO — le haut de page (texte à gauche, photo à droite)
+     ===================================================================== -->
+<section id="accueil" class="relative overflow-hidden pt-28 pb-16 lg:pt-36 lg:pb-24">
+  <!-- Formes décoratives en fond -->
+  <div class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-ocre-clair blur-3xl opacity-70"></div>
+  <div class="pointer-events-none absolute -left-40 bottom-0 h-80 w-80 rounded-full bg-foret-clair blur-3xl"></div>
+
+  <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-5 lg:grid-cols-2 lg:px-8">
+    <div class="apparition">
+      <p class="mb-5 inline-flex items-center gap-2 rounded-full bg-foret-clair px-4 py-1.5 text-sm font-medium text-foret">
+        <i data-lucide="map-pin" class="h-4 w-4"></i> Cambo-les-Bains → Bénin
+      </p>
+      <h1 class="font-titre text-4xl font-extrabold leading-[1.1] tracking-tight text-foret sm:text-5xl lg:text-6xl">
+        Agir ensemble au Bénin pour <span class="text-ocre">l'éducation</span> et <span class="text-ocre">l'accès à l'eau</span>
+      </h1>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-encre/80">
+        Basée à Cambo-les-Bains, AHSM Bénin mène des missions concrètes de solidarité sur le terrain aux côtés des écoles et des habitants locaux.
+      </p>
+      <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+        <a href="#actions" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ocre px-7 py-3.5 font-semibold text-white shadow-lg shadow-ocre/25 transition hover:-translate-y-0.5 hover:bg-ocre-fonce">
+          Découvrir nos actions <i data-lucide="arrow-down" class="h-4 w-4"></i>
+        </a>
+        <button type="button" data-ouvrir="modale-benevole" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-foret px-7 py-3.5 font-semibold text-foret transition hover:bg-foret hover:text-white">
+          <i data-lucide="users" class="h-4 w-4"></i> Devenir bénévole
+        </button>
+      </div>
+      <p class="mt-8 flex items-center gap-2 text-sm text-encre/60">
+        <i data-lucide="shield-check" class="h-4 w-4 text-foret"></i> Association loi 1901 engagée au Bénin depuis 1997
+      </p>
+    </div>
+
+    <!-- PHOTO DU HERO : remplacer l'adresse dans src="..." par votre photo -->
+    <div class="apparition relative">
+      <div class="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-2xl sm:aspect-[4/3] lg:aspect-[4/5]">
+        <img src="photos/c1da6bb7.jpg"
+             alt="Étudiantes de l'IUT de Bayonne en mission avec des élèves dans une école au Bénin"
+             class="h-full w-full object-cover" />
+        <span class="legende absolute right-4 top-4 rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-encre">Photo : mission étudiante au Bénin — à remplacer</span>
+      </div>
+      <!-- Petite carte flottante -->
+      <div class="absolute -bottom-6 -left-4 hidden rounded-2xl bg-white p-4 shadow-xl sm:flex sm:items-center sm:gap-3 lg:-left-10">
+        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-ocre-clair text-ocre"><i data-lucide="school" class="h-5 w-5"></i></span>
+        <div>
+          <p class="font-titre font-bold text-foret">5 écoles primaires</p>
+          <p class="text-xs text-encre/60">visitées lors de la mission 2024</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     3. BANDEAU DE CHIFFRES CLÉS (impact)
+     Les chiffres s'animent au défilement. Pour les modifier, changer
+     l'attribut data-cible="..." (le nombre) et le texte en dessous.
+     ===================================================================== -->
+<section aria-label="Notre impact en chiffres" class="bg-foret py-14 text-white">
+  <div class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-5 lg:grid-cols-4 lg:px-8">
+    <div class="apparition text-center">
+      <i data-lucide="plane" class="mx-auto mb-3 h-8 w-8 text-ocre"></i>
+      <p class="font-titre text-4xl font-extrabold"><span class="compteur" data-cible="94">0</span></p>
+      <p class="mt-1 text-sm text-white/75">Missions sur le terrain</p>
+    </div>
+    <div class="apparition text-center">
+      <i data-lucide="pencil-ruler" class="mx-auto mb-3 h-8 w-8 text-ocre"></i>
+      <p class="flex h-10 items-center justify-center font-titre text-lg font-bold text-white/90"><span class="rounded-full border border-dashed border-white/40 px-3 py-1">[À compléter]</span></p>
+      <p class="mt-1 text-sm text-white/75">Fournitures distribuées</p>
+    </div>
+    <div class="apparition text-center">
+      <i data-lucide="droplets" class="mx-auto mb-3 h-8 w-8 text-ocre"></i>
+      <p class="flex h-10 items-center justify-center font-titre text-lg font-bold text-white/90"><span class="rounded-full border border-dashed border-white/40 px-3 py-1">[À compléter]</span></p>
+      <p class="mt-1 text-sm text-white/75">Filtres à eau installés</p>
+    </div>
+    <div class="apparition text-center">
+      <i data-lucide="users" class="mx-auto mb-3 h-8 w-8 text-ocre"></i>
+      <p class="font-titre text-4xl font-extrabold"><span class="compteur" data-cible="25">0</span></p>
+      <p class="mt-1 text-sm text-white/75">Bénévoles engagés</p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     4. QUI SOMMES-NOUS ?
+     ===================================================================== -->
+<section id="association" class="py-20 lg:py-28">
+  <div class="mx-auto grid max-w-7xl items-center gap-14 px-5 lg:grid-cols-2 lg:px-8">
+    <!-- Photos (à remplacer) -->
+    <div class="apparition grid grid-cols-2 gap-4">
+      <div class="relative col-span-2 aspect-[16/9] overflow-hidden rounded-3xl">
+        <img src="photos/6b6aba84.jpg" alt="Dispensaire de Topkoé terminé, construit avec le soutien de l'association" class="h-full w-full object-cover" />
+        <span class="legende absolute bottom-3 left-3 rounded-full bg-white/80 px-3 py-1 text-xs font-medium">Dispensaire de Topkoé</span>
+      </div>
+      <div class="relative aspect-square overflow-hidden rounded-3xl">
+        <img src="photos/2a2230fd.jpg" alt="Puits de Barienou en service" class="h-full w-full object-cover" />
+        <span class="legende absolute bottom-3 left-3 rounded-full bg-white/80 px-3 py-1 text-xs font-medium">Puits de Barienou</span>
+      </div>
+      <div class="relative aspect-square overflow-hidden rounded-3xl">
+        <img src="photos/ece7f88e.jpg" alt="Stand de l'association à la Fête du gâteau basque de Cambo-les-Bains" class="h-full w-full object-cover" />
+        <span class="legende absolute bottom-3 left-3 rounded-full bg-white/80 px-3 py-1 text-xs font-medium">Fête du gâteau basque</span>
+      </div>
+    </div>
+
+    <!-- Texte de présentation -->
+    <div class="apparition">
+      <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-ocre">Qui sommes-nous ?</p>
+      <h2 class="font-titre text-3xl font-extrabold leading-tight text-foret sm:text-4xl">Du Pays Basque au Bénin, une solidarité de terrain</h2>
+      <p class="mt-6 text-lg leading-relaxed text-encre/80">
+        AHSM Bénin est une association de solidarité internationale née à <strong>Cambo-les-Bains</strong>, au cœur du Pays Basque. Depuis 1997, ses bénévoles partent régulièrement au Bénin pour agir directement avec celles et ceux qui vivent sur place.
+      </p>
+      <p class="mt-4 leading-relaxed text-encre/80">
+        Pas d'intermédiaire : chaque mission est préparée ici, puis menée là-bas, dans les écoles, les villages et les centres de santé, main dans la main avec les enseignants, les familles et les responsables locaux. Chaque euro donné et chaque heure offerte se transforment en action visible.
+      </p>
+      <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+        <li class="flex gap-3 rounded-2xl bg-white p-4 shadow-sm">
+          <i data-lucide="mountain" class="mt-0.5 h-5 w-5 shrink-0 text-foret"></i>
+          <span class="text-sm"><strong class="block font-titre text-foret">Ancrée localement</strong>Une équipe de bénévoles basée au Pays Basque.</span>
+        </li>
+        <li class="flex gap-3 rounded-2xl bg-white p-4 shadow-sm">
+          <i data-lucide="footprints" class="mt-0.5 h-5 w-5 shrink-0 text-foret"></i>
+          <span class="text-sm"><strong class="block font-titre text-foret">Action directe</strong>Des missions menées en personne, sur le terrain.</span>
+        </li>
+        <li class="flex gap-3 rounded-2xl bg-white p-4 shadow-sm">
+          <i data-lucide="eye" class="mt-0.5 h-5 w-5 shrink-0 text-foret"></i>
+          <span class="text-sm"><strong class="block font-titre text-foret">Transparente</strong>Chaque mission fait l'objet d'un compte rendu.</span>
+        </li>
+        <li class="flex gap-3 rounded-2xl bg-white p-4 shadow-sm">
+          <i data-lucide="handshake" class="mt-0.5 h-5 w-5 shrink-0 text-foret"></i>
+          <span class="text-sm"><strong class="block font-titre text-foret">En partenariat</strong>Avec les écoles et habitants du Bénin.</span>
+        </li>
+      </ul>
+      <p class="mt-6 text-sm text-encre/60">Président : <strong class="text-encre">Jean-Michel Sorhouet</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     5. NOS ACTIONS SUR LE TERRAIN (onglets interactifs)
+     Chaque onglet (bouton) affiche le panneau qui porte le même nom.
+     ===================================================================== -->
+<section id="actions" class="bg-white py-20 lg:py-28">
+  <div class="mx-auto max-w-7xl px-5 lg:px-8">
+    <div class="apparition mx-auto max-w-2xl text-center">
+      <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-ocre">Nos actions sur le terrain</p>
+      <h2 class="font-titre text-3xl font-extrabold text-foret sm:text-4xl">Trois façons concrètes de changer le quotidien</h2>
+      <p class="mt-4 text-encre/70">Cliquez sur une action pour découvrir ce que nous faisons sur place.</p>
+    </div>
+
+    <!-- Les onglets -->
+    <div class="apparition mt-10 flex flex-wrap justify-center gap-3" role="tablist" aria-label="Nos actions">
+      <button type="button" class="onglet inline-flex items-center gap-2 rounded-full border-2 border-foret/20 px-5 py-2.5 text-sm font-semibold text-foret transition hover:border-foret" role="tab" aria-selected="true" aria-controls="panneau-education" data-onglet="panneau-education">
+        <i data-lucide="book-open" class="h-4 w-4"></i> Éducation &amp; Fournitures
+      </button>
+      <button type="button" class="onglet inline-flex items-center gap-2 rounded-full border-2 border-foret/20 px-5 py-2.5 text-sm font-semibold text-foret transition hover:border-foret" role="tab" aria-selected="false" aria-controls="panneau-eau" data-onglet="panneau-eau">
+        <i data-lucide="droplets" class="h-4 w-4"></i> Accès à l'eau potable
+      </button>
+      <button type="button" class="onglet inline-flex items-center gap-2 rounded-full border-2 border-foret/20 px-5 py-2.5 text-sm font-semibold text-foret transition hover:border-foret" role="tab" aria-selected="false" aria-controls="panneau-vie" data-onglet="panneau-vie">
+        <i data-lucide="sparkles" class="h-4 w-4"></i> Vie locale &amp; Échanges
+      </button>
+    </div>
+
+    <!-- Panneau 1 : Éducation -->
+    <div id="panneau-education" class="panneau actif mt-12 items-center gap-10 lg:grid-cols-2" role="tabpanel">
+      <div class="relative aspect-[4/3] overflow-hidden rounded-3xl">
+        <img src="photos/2d49b46b.jpg" alt="Remise de livres et de fournitures dans une école au Bénin" class="h-full w-full object-cover" />
+        <span class="legende absolute bottom-3 left-3 rounded-full bg-white/80 px-3 py-1 text-xs font-medium">Remise de livres — à remplacer</span>
+      </div>
+      <div>
+        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-ocre-clair text-ocre"><i data-lucide="book-open" class="h-6 w-6"></i></span>
+        <h3 class="mt-5 font-titre text-2xl font-bold text-foret">Éducation &amp; Fournitures scolaires</h3>
+        <p class="mt-4 leading-relaxed text-encre/80">Nous apportons directement dans les salles de classe ce qui manque le plus pour bien apprendre, et nous prenons le temps d'accompagner élèves et enseignants.</p>
+        <ul class="mt-6 space-y-3">
+          <li class="flex gap-3"><i data-lucide="check-circle-2" class="h-5 w-5 shrink-0 text-foret"></i> Distribution de cahiers, crayons et matériel d'écriture</li>
+          <li class="flex gap-3"><i data-lucide="check-circle-2" class="h-5 w-5 shrink-0 text-foret"></i> Accompagnement directement dans les salles de classe</li>
+          <li class="flex gap-3"><i data-lucide="check-circle-2" class="h-5 w-5 shrink-0 text-foret"></i> Lien durable avec les écoles primaires partenaires</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Panneau 2 : Eau potable -->
+    <div id="panneau-eau" class="panneau mt-12 items-center gap-10 lg:grid-cols-2" role="tabpanel">
+      <div class="relative aspect-[4/3] overflow-hidden rounded-3xl">
+        <img src="photos/50a84069.jpg" alt="Chantier d'un point d'eau dans un village au Bénin" class="h-full w-full object-cover" />
+        <span class="legende absolute bottom-3 left-3 rounded-full bg-white/80 px-3 py-1 text-xs font-medium">Photo d'illustration — à remplacer par les filtres à eau</span>
+      </div>
+      <div>
+        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-ocre-clair text-ocre"><i data-lucide="droplets" class="h-6 w-6"></i></span>
+        <h3 class="mt-5 font-titre text-2xl font-bold text-foret">Accès à l'eau potable</h3>
+        <p class="mt-4 leading-relaxed text-encre/80">Grâce à notre partenariat avec l'association <strong>Waves for Water France</strong>, nous acheminons et installons des filtres à eau pour permettre aux habitants de boire une eau saine, chaque jour.</p>
+        <ul class="mt-6 space-y-3">
+          <li class="flex gap-3"><i data-lucide="check-circle-2" class="h-5 w-5 shrink-0 text-foret"></i> Acheminement des filtres jusqu'aux villages</li>
+          <li class="flex gap-3"><i data-lucide="check-circle-2" class="h-5 w-5 shrink-0 text-foret"></i> Installation sur place avec les habitants</li>
+          <li class="flex gap-3"><i data-lucide="check-circle-2" class="h-5 w-5 shrink-0 text-foret"></i> Moins de maladies liées à l'eau, surtout chez les enfants</li>
+        </ul>
+        <p class="mt-6 inline-flex items-center gap-2 rounded-full bg-foret-clair px-4 py-2 text-sm font-medium text-foret"><i data-lucide="waves" class="h-4 w-4"></i> Partenaire : Waves for Water France</p>
+      </div>
+    </div>
+
+    <!-- Panneau 3 : Vie locale -->
+    <div id="panneau-vie" class="panneau mt-12 items-center gap-10 lg:grid-cols-2" role="tabpanel">
+      <div class="relative aspect-[4/3] overflow-hidden rounded-3xl">
+        <img src="photos/20f4d1e8.jpg" alt="Moment de partage entre bénévoles et élèves dans une école" class="h-full w-full object-cover" />
+        <span class="legende absolute bottom-3 left-3 rounded-full bg-white/80 px-3 py-1 text-xs font-medium">Moment de partage — à remplacer</span>
+      </div>
+      <div>
+        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-ocre-clair text-ocre"><i data-lucide="sparkles" class="h-6 w-6"></i></span>
+        <h3 class="mt-5 font-titre text-2xl font-bold text-foret">Vie locale &amp; Échanges</h3>
+        <p class="mt-4 leading-relaxed text-encre/80">La solidarité, c'est aussi être présent. Nos bénévoles partagent des moments simples et forts avec les élèves et leurs familles.</p>
+        <ul class="mt-6 space-y-3">
+          <li class="flex gap-3"><i data-lucide="check-circle-2" class="h-5 w-5 shrink-0 text-foret"></i> Présence régulière sur le terrain</li>
+          <li class="flex gap-3"><i data-lucide="check-circle-2" class="h-5 w-5 shrink-0 text-foret"></i> Moments de partage dans les écoles : distribution de matériel sportif, balles de tennis</li>
+          <li class="flex gap-3"><i data-lucide="check-circle-2" class="h-5 w-5 shrink-0 text-foret"></i> Soutien aux familles</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     6. JEUNES, ÉTUDIANTS & BÉNÉVOLAT (enjeu central)
+     ===================================================================== -->
+<section id="benevolat" class="py-20 lg:py-28">
+  <div class="mx-auto max-w-7xl px-5 lg:px-8">
+    <div class="apparition overflow-hidden rounded-[2rem] bg-foret text-white">
+      <div class="grid lg:grid-cols-5">
+        <div class="p-8 sm:p-12 lg:col-span-3 lg:p-16">
+          <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-ocre">Jeunes, Étudiants &amp; Bénévolat</p>
+          <h2 class="font-titre text-3xl font-extrabold leading-tight sm:text-4xl">Tu as 20 ans, du temps et l'envie d'être utile ? On a besoin de toi.</h2>
+          <p class="mt-5 max-w-xl text-lg leading-relaxed text-white/80">
+            Pas besoin de partir au Bénin pour agir : une soirée, un week-end, un salon… chaque coup de main compte. Et pour celles et ceux qui veulent aller plus loin, des missions sur le terrain sont possibles.
+          </p>
+
+          <div class="mt-10 grid gap-4 sm:grid-cols-3">
+            <div class="rounded-2xl bg-white/10 p-5">
+              <i data-lucide="graduation-cap" class="h-7 w-7 text-ocre"></i>
+              <h3 class="mt-3 font-titre font-bold">Engagement étudiant</h3>
+              <p class="mt-1 text-sm text-white/75">Projets tutorés, SAÉ, stages : donne du sens à tes études.</p>
+            </div>
+            <div class="rounded-2xl bg-white/10 p-5">
+              <i data-lucide="calendar-clock" class="h-7 w-7 text-ocre"></i>
+              <h3 class="mt-3 font-titre font-bold">Missions ponctuelles</h3>
+              <p class="mt-1 text-sm text-white/75">Quelques heures quand tu peux : collectes, tri, logistique.</p>
+            </div>
+            <div class="rounded-2xl bg-white/10 p-5">
+              <i data-lucide="tent" class="h-7 w-7 text-ocre"></i>
+              <h3 class="mt-3 font-titre font-bold">Événements</h3>
+              <p class="mt-1 text-sm text-white/75">Viens nous voir sur les salons de l'étudiant et nos stands.</p>
+            </div>
+          </div>
+
+          <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+            <button type="button" data-ouvrir="modale-benevole" class="inline-flex items-center justify-center gap-2 rounded-full bg-ocre px-7 py-3.5 font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-ocre-fonce">
+              <i data-lucide="user-plus" class="h-5 w-5"></i> Rejoindre l'équipe
+            </button>
+            <a href="#actualites" class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/40 px-7 py-3.5 font-semibold transition hover:bg-white hover:text-foret">
+              Voir nos prochains événements
+            </a>
+          </div>
+        </div>
+
+        <!-- Photo + témoignage -->
+        <div class="relative min-h-[320px] lg:col-span-2">
+          <img src="photos/873f0d16.jpg" alt="Étudiants bénévoles lors d'une mission au Bénin" class="absolute inset-0 h-full w-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-foret-fonce/90 via-foret-fonce/20 to-transparent"></div>
+          <blockquote class="absolute inset-x-6 bottom-6 rounded-2xl bg-white p-5 text-encre shadow-xl">
+            <i data-lucide="quote" class="h-5 w-5 text-ocre"></i>
+            <p class="mt-2 text-sm leading-relaxed">« Témoignage d'un(e) étudiant(e) bénévole à insérer ici — une phrase courte et sincère sur ce que la mission lui a apporté. »</p>
+            <footer class="mt-3 text-xs font-semibold text-foret">Prénom, étudiant(e) à l'IUT de Bayonne [À compléter]</footer>
+          </blockquote>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     7. SOUTENIR L'ASSOCIATION (dons & partenaires)
+     ===================================================================== -->
+<section id="soutenir" class="bg-white py-20 lg:py-28">
+  <div class="mx-auto max-w-7xl px-5 lg:px-8">
+    <div class="apparition mx-auto max-w-2xl text-center">
+      <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-ocre">Soutenir l'association</p>
+      <h2 class="font-titre text-3xl font-extrabold text-foret sm:text-4xl">Votre soutien devient une action sur le terrain</h2>
+    </div>
+
+    <div class="mt-14 grid gap-8 lg:grid-cols-2">
+      <!-- Bloc Particuliers / Donateurs -->
+      <div class="apparition rounded-3xl border border-foret/10 bg-sable p-8 sm:p-10">
+        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-ocre text-white"><i data-lucide="heart-handshake" class="h-6 w-6"></i></span>
+        <h3 class="mt-5 font-titre text-2xl font-bold text-foret">Particuliers &amp; Donateurs</h3>
+        <p class="mt-2 text-encre/70">Choisissez un montant et découvrez à quoi il peut servir.</p>
+
+        <!-- Sélecteur de montant (le même composant est réutilisé dans la modale de don) -->
+        <div class="choix-don mt-7">
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <button type="button" class="montant rounded-xl border-2 border-foret/15 bg-white py-3 font-titre text-lg font-bold text-foret transition hover:border-ocre" data-montant="10" aria-pressed="false">10 €</button>
+            <button type="button" class="montant rounded-xl border-2 border-foret/15 bg-white py-3 font-titre text-lg font-bold text-foret transition hover:border-ocre" data-montant="25" aria-pressed="true">25 €</button>
+            <button type="button" class="montant rounded-xl border-2 border-foret/15 bg-white py-3 font-titre text-lg font-bold text-foret transition hover:border-ocre" data-montant="50" aria-pressed="false">50 €</button>
+            <button type="button" class="montant rounded-xl border-2 border-foret/15 bg-white py-3 font-titre text-sm font-bold text-foret transition hover:border-ocre" data-montant="libre" aria-pressed="false">Montant libre</button>
+          </div>
+          <div class="champ-libre mt-3 hidden">
+            <label class="sr-only" for="montant-libre-section">Montant libre en euros</label>
+            <div class="relative">
+              <input id="montant-libre-section" type="number" min="1" step="1" placeholder="Votre montant" class="saisie-libre w-full rounded-xl border-2 border-foret/15 bg-white px-4 py-3 pr-10 font-semibold outline-none focus:border-ocre" />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 font-semibold text-encre/50">€</span>
+            </div>
+          </div>
+          <div class="message-don mt-5 flex items-start gap-3 rounded-2xl bg-ocre-clair p-4 text-sm text-encre" aria-live="polite"></div>
+          <a href="#" class="bouton-cagnotte mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-ocre px-6 py-4 font-semibold text-white shadow-lg shadow-ocre/25 transition hover:bg-ocre-fonce">
+            <i data-lucide="heart" class="h-5 w-5"></i> <span class="texte-bouton">Je donne 25 €</span>
+          </a>
+          <p class="mt-3 text-center text-xs text-encre/60"><i data-lucide="lock" class="inline h-3 w-3"></i> Paiement sécurisé via notre future cagnotte en ligne. Un reçu fiscal pourra être délivré [à valider].</p>
+        </div>
+      </div>
+
+      <!-- Bloc Entreprises & Mécènes -->
+      <div class="apparition flex flex-col rounded-3xl bg-foret p-8 text-white sm:p-10">
+        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-ocre"><i data-lucide="building-2" class="h-6 w-6"></i></span>
+        <h3 class="mt-5 font-titre text-2xl font-bold">Entreprises &amp; Mécènes</h3>
+        <p class="mt-2 leading-relaxed text-white/80">Engagez votre entreprise dans une action concrète, mesurable et proche de chez vous. Un partenariat avec AHSM Bénin donne du sens à votre politique RSE et fédère vos équipes.</p>
+        <ul class="mt-7 space-y-4">
+          <li class="flex gap-3"><i data-lucide="target" class="h-5 w-5 shrink-0 text-ocre"></i><span><strong>Mécénat RSE</strong> : financez un projet précis (école, eau, santé) et suivez ses résultats.</span></li>
+          <li class="flex gap-3"><i data-lucide="megaphone" class="h-5 w-5 shrink-0 text-ocre"></i><span><strong>Sponsoring</strong> : soyez visible sur nos événements et nos réseaux sociaux.</span></li>
+          <li class="flex gap-3"><i data-lucide="package" class="h-5 w-5 shrink-0 text-ocre"></i><span><strong>Mécénat en nature</strong> : matériel scolaire, sportif ou logistique.</span></li>
+        </ul>
+        <div class="mt-auto pt-9">
+          <a href="mailto:ahsmbenin@gmail.com?subject=Demande%20de%20plaquette%20de%20partenariat" class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-4 font-semibold text-foret transition hover:bg-ocre hover:text-white">
+            <i data-lucide="file-down" class="h-5 w-5"></i> Recevoir la plaquette de partenariat
+          </a>
+          <p class="mt-3 text-center text-sm text-white/70">ou appelez directement le président : <a href="tel:+33607316536" class="font-semibold text-white underline-offset-2 hover:underline">06 07 31 65 36</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     8. SUIVRE NOS ACTUALITÉS (réseaux sociaux)
+     Remplacer les href="#" par les vraies adresses des comptes.
+     ===================================================================== -->
+<section id="actualites" class="py-20 lg:py-28">
+  <div class="mx-auto max-w-7xl px-5 lg:px-8">
+    <div class="apparition flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
+      <div class="max-w-xl">
+        <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-ocre">Suivre nos actualités</p>
+        <h2 class="font-titre text-3xl font-extrabold text-foret sm:text-4xl">Vivez nos missions en direct</h2>
+        <p class="mt-4 text-encre/70">Coulisses des missions, prochains événements, appels à bénévoles : tout se passe sur nos réseaux.</p>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <!-- LIEN INSTAGRAM : remplacer # par l'adresse du compte -->
+        <a href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] px-6 py-3.5 font-semibold text-white shadow-md transition hover:-translate-y-0.5">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+          Instagram
+        </a>
+        <!-- LIEN LINKEDIN : remplacer # par l'adresse de la page -->
+        <a href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#0A66C2] px-6 py-3.5 font-semibold text-white shadow-md transition hover:-translate-y-0.5">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3v-11zm7 0h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4v-11z"/></svg>
+          LinkedIn
+        </a>
+      </div>
+    </div>
+
+    <!-- Aperçu visuel des publications (à remplacer par un vrai flux ou des captures) -->
+    <div class="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <a href="#" class="apparition group relative aspect-square overflow-hidden rounded-2xl">
+        <img src="photos/56311d52.jpg" alt="Publication : mission au Bénin" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        <div class="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 to-transparent p-3 opacity-0 transition group-hover:opacity-100"><span class="text-sm font-medium text-white">Retour de mission</span></div>
+      </a>
+      <a href="#" class="apparition group relative aspect-square overflow-hidden rounded-2xl">
+        <img src="photos/0703bf2b.jpg" alt="Publication : dispensaire de Médessèdji" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        <div class="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 to-transparent p-3 opacity-0 transition group-hover:opacity-100"><span class="text-sm font-medium text-white">Dispensaire de Médessèdji</span></div>
+      </a>
+      <a href="#" class="apparition group relative aspect-square overflow-hidden rounded-2xl">
+        <img src="photos/1f12f3fd.jpg" alt="Publication : jardin bio" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        <div class="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 to-transparent p-3 opacity-0 transition group-hover:opacity-100"><span class="text-sm font-medium text-white">Le jardin bio</span></div>
+      </a>
+      <div class="apparition flex aspect-square flex-col items-center justify-center rounded-2xl border-2 border-dashed border-foret/25 bg-white p-4 text-center">
+        <i data-lucide="calendar-heart" class="h-8 w-8 text-ocre"></i>
+        <p class="mt-3 font-titre font-bold text-foret">Prochain rendez-vous</p>
+        <p class="mt-1 text-sm text-encre/70">Salon de l'étudiant — date [À compléter]</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     9. CONTACT
+     ===================================================================== -->
+<section id="contact" class="bg-white py-20 lg:py-28">
+  <div class="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-5 lg:px-8">
+    <!-- Coordonnées -->
+    <div class="apparition lg:col-span-2">
+      <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-ocre">Contact</p>
+      <h2 class="font-titre text-3xl font-extrabold text-foret sm:text-4xl">Parlons-en</h2>
+      <p class="mt-4 text-encre/70">Une question, une envie de vous engager, un projet de partenariat ? Écrivez-nous, nous répondons à chaque message.</p>
+      <ul class="mt-8 space-y-5">
+        <li class="flex gap-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-foret-clair text-foret"><i data-lucide="map-pin" class="h-5 w-5"></i></span>
+          <span><strong class="block font-titre text-foret">Siège social</strong>AHSM, Centre AIEC, Square Abeniz<br />64250 Cambo-les-Bains</span>
+        </li>
+        <li class="flex gap-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-foret-clair text-foret"><i data-lucide="mail" class="h-5 w-5"></i></span>
+          <span><strong class="block font-titre text-foret">E-mail</strong><a href="mailto:ahsmbenin@gmail.com" class="hover:text-ocre">ahsmbenin@gmail.com</a></span>
+        </li>
+        <li class="flex gap-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-foret-clair text-foret"><i data-lucide="phone" class="h-5 w-5"></i></span>
+          <span><strong class="block font-titre text-foret">Téléphone</strong><a href="tel:+33607316536" class="hover:text-ocre">06 07 31 65 36</a></span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Formulaire de contact (envoi simulé : à brancher sur un vrai service, ex. Formspree) -->
+    <div class="apparition lg:col-span-3">
+      <form id="formulaire-contact" class="rounded-3xl bg-sable p-7 sm:p-10" novalidate>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="contact-nom" class="mb-1.5 block text-sm font-medium">Nom complet</label>
+            <input id="contact-nom" name="nom" type="text" required autocomplete="name" class="w-full rounded-xl border border-foret/15 bg-white px-4 py-3 outline-none transition focus:border-ocre focus:ring-2 focus:ring-ocre/20" />
+          </div>
+          <div>
+            <label for="contact-email" class="mb-1.5 block text-sm font-medium">E-mail</label>
+            <input id="contact-email" name="email" type="email" required autocomplete="email" class="w-full rounded-xl border border-foret/15 bg-white px-4 py-3 outline-none transition focus:border-ocre focus:ring-2 focus:ring-ocre/20" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="contact-objet" class="mb-1.5 block text-sm font-medium">Objet</label>
+            <select id="contact-objet" name="objet" class="w-full rounded-xl border border-foret/15 bg-white px-4 py-3 outline-none transition focus:border-ocre focus:ring-2 focus:ring-ocre/20">
+              <option>Question générale</option>
+              <option>Devenir bénévole</option>
+              <option>Partenariat / mécénat</option>
+              <option>Faire un don</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="contact-message" class="mb-1.5 block text-sm font-medium">Message</label>
+            <textarea id="contact-message" name="message" rows="5" required class="w-full rounded-xl border border-foret/15 bg-white px-4 py-3 outline-none transition focus:border-ocre focus:ring-2 focus:ring-ocre/20"></textarea>
+          </div>
+        </div>
+        <p class="erreur-formulaire mt-4 hidden text-sm font-medium text-red-600">Merci de remplir les champs obligatoires avec une adresse e-mail valide.</p>
+        <button type="submit" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-foret px-7 py-4 font-semibold text-white transition hover:bg-foret-fonce sm:w-auto">
+          <i data-lucide="send" class="h-4 w-4"></i> Envoyer le message
+        </button>
+        <!-- Message de confirmation (affiché après l'envoi) -->
+        <div class="confirmation mt-6 hidden items-start gap-3 rounded-2xl bg-foret-clair p-4 text-foret" role="status">
+          <i data-lucide="check-circle-2" class="h-5 w-5 shrink-0"></i>
+          <p><strong>Merci, votre message a bien été envoyé !</strong> Nous vous répondrons très vite.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- =====================================================================
+     10. PIED DE PAGE
+     ===================================================================== -->
+<footer class="bg-foret-fonce text-white/80">
+  <div class="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+    <div class="lg:col-span-2">
+      <a href="#accueil" class="flex items-center gap-2.5">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-foret"><i data-lucide="hand-heart" class="h-5 w-5"></i></span>
+        <span class="font-titre text-lg font-extrabold text-white">AHSM <span class="text-ocre">Bénin</span></span>
+      </a>
+      <p class="mt-4 max-w-sm text-sm leading-relaxed">Association de solidarité internationale basée à Cambo-les-Bains (Pays Basque). Éducation, accès à l'eau et vie locale au Bénin.</p>
+    </div>
+    <div>
+      <p class="font-titre font-bold text-white">Navigation</p>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li><a href="#association" class="hover:text-ocre">L'association</a></li>
+        <li><a href="#actions" class="hover:text-ocre">Nos actions</a></li>
+        <li><a href="#benevolat" class="hover:text-ocre">Bénévolat &amp; Étudiants</a></li>
+        <li><a href="#soutenir" class="hover:text-ocre">Partenaires</a></li>
+        <li><a href="#contact" class="hover:text-ocre">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="font-titre font-bold text-white">Coordonnées</p>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li>Centre AIEC, Square Abeniz<br />64250 Cambo-les-Bains</li>
+        <li><a href="mailto:ahsmbenin@gmail.com" class="hover:text-ocre">ahsmbenin@gmail.com</a></li>
+        <li><a href="tel:+33607316536" class="hover:text-ocre">06 07 31 65 36</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-white/10">
+    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+      <p>© <span id="annee"></span> AHSM Bénin — Tous droits réservés.</p>
+      <p>Maquette de refonte réalisée dans le cadre d'une SAÉ BUT 3 GEA – IUT de Bayonne et du Pays Basque (2026/2027).</p>
+    </div>
+  </div>
+</footer>
+
+<!-- =====================================================================
+     FENÊTRE MODALE : DEVENIR BÉNÉVOLE
+     ===================================================================== -->
+<div id="modale-benevole" class="modale fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-labelledby="titre-benevole">
+  <div class="boite max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-7 shadow-2xl sm:rounded-3xl sm:p-9">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-ocre-clair text-ocre"><i data-lucide="user-plus" class="h-5 w-5"></i></span>
+        <h2 id="titre-benevole" class="mt-4 font-titre text-2xl font-bold text-foret">Rejoindre l'équipe</h2>
+        <p class="mt-1 text-sm text-encre/70">Laisse-nous tes coordonnées, on te recontacte rapidement.</p>
+      </div>
+      <button type="button" data-fermer class="rounded-lg p-2 text-encre/60 hover:bg-sable" aria-label="Fermer"><i data-lucide="x" class="h-5 w-5"></i></button>
+    </div>
+
+    <form id="formulaire-benevole" class="mt-6 space-y-4" novalidate>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="benevole-nom" class="mb-1.5 block text-sm font-medium">Nom</label>
+          <input id="benevole-nom" name="nom" type="text" required autocomplete="family-name" class="w-full rounded-xl border border-foret/15 px-4 py-3 outline-none focus:border-ocre focus:ring-2 focus:ring-ocre/20" />
+        </div>
+        <div>
+          <label for="benevole-prenom" class="mb-1.5 block text-sm font-medium">Prénom</label>
+          <input id="benevole-prenom" name="prenom" type="text" required autocomplete="given-name" class="w-full rounded-xl border border-foret/15 px-4 py-3 outline-none focus:border-ocre focus:ring-2 focus:ring-ocre/20" />
+        </div>
+      </div>
+      <div>
+        <label for="benevole-email" class="mb-1.5 block text-sm font-medium">E-mail</label>
+        <input id="benevole-email" name="email" type="email" required autocomplete="email" class="w-full rounded-xl border border-foret/15 px-4 py-3 outline-none focus:border-ocre focus:ring-2 focus:ring-ocre/20" />
+      </div>
+      <div>
+        <label for="benevole-dispo" class="mb-1.5 block text-sm font-medium">Disponibilités</label>
+        <select id="benevole-dispo" name="disponibilites" class="w-full rounded-xl border border-foret/15 px-4 py-3 outline-none focus:border-ocre focus:ring-2 focus:ring-ocre/20">
+          <option>Quelques heures par mois</option>
+          <option>Les week-ends</option>
+          <option>Ponctuellement (événements, salons)</option>
+          <option>Pour une mission au Bénin</option>
+        </select>
+      </div>
+      <div>
+        <label for="benevole-message" class="mb-1.5 block text-sm font-medium">Message <span class="font-normal text-encre/50">(facultatif)</span></label>
+        <textarea id="benevole-message" name="message" rows="3" placeholder="Tes compétences, tes envies…" class="w-full rounded-xl border border-foret/15 px-4 py-3 outline-none focus:border-ocre focus:ring-2 focus:ring-ocre/20"></textarea>
+      </div>
+      <p class="erreur-formulaire hidden text-sm font-medium text-red-600">Merci de renseigner ton nom, ton prénom et un e-mail valide.</p>
+      <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full bg-ocre px-6 py-4 font-semibold text-white transition hover:bg-ocre-fonce">
+        <i data-lucide="send" class="h-4 w-4"></i> Envoyer ma candidature
+      </button>
+      <div class="confirmation hidden items-start gap-3 rounded-2xl bg-foret-clair p-4 text-foret" role="status">
+        <i data-lucide="party-popper" class="h-5 w-5 shrink-0"></i>
+        <p><strong>Bienvenue dans l'aventure !</strong> Ta demande a bien été envoyée, nous te recontactons très vite.</p>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- =====================================================================
+     FENÊTRE MODALE : FAIRE UN DON
+     ===================================================================== -->
+<div id="modale-don" class="modale fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-labelledby="titre-don">
+  <div class="boite max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-7 shadow-2xl sm:rounded-3xl sm:p-9">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-ocre text-white"><i data-lucide="heart" class="h-5 w-5"></i></span>
+        <h2 id="titre-don" class="mt-4 font-titre text-2xl font-bold text-foret">Faire un don</h2>
+        <p class="mt-1 text-sm text-encre/70">100 % de votre don finance nos actions au Bénin [à valider].</p>
+      </div>
+      <button type="button" data-fermer class="rounded-lg p-2 text-encre/60 hover:bg-sable" aria-label="Fermer"><i data-lucide="x" class="h-5 w-5"></i></button>
+    </div>
+
+    <div class="choix-don mt-6">
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <button type="button" class="montant rounded-xl border-2 border-foret/15 bg-white py-3 font-titre text-lg font-bold text-foret transition hover:border-ocre" data-montant="10" aria-pressed="false">10 €</button>
+        <button type="button" class="montant rounded-xl border-2 border-foret/15 bg-white py-3 font-titre text-lg font-bold text-foret transition hover:border-ocre" data-montant="25" aria-pressed="true">25 €</button>
+        <button type="button" class="montant rounded-xl border-2 border-foret/15 bg-white py-3 font-titre text-lg font-bold text-foret transition hover:border-ocre" data-montant="50" aria-pressed="false">50 €</button>
+        <button type="button" class="montant rounded-xl border-2 border-foret/15 bg-white py-3 font-titre text-sm font-bold text-foret transition hover:border-ocre" data-montant="libre" aria-pressed="false">Libre</button>
+      </div>
+      <div class="champ-libre mt-3 hidden">
+        <label class="sr-only" for="montant-libre-modale">Montant libre en euros</label>
+        <div class="relative">
+          <input id="montant-libre-modale" type="number" min="1" step="1" placeholder="Votre montant" class="saisie-libre w-full rounded-xl border-2 border-foret/15 px-4 py-3 pr-10 font-semibold outline-none focus:border-ocre" />
+          <span class="absolute right-4 top-1/2 -translate-y-1/2 font-semibold text-encre/50">€</span>
+        </div>
+      </div>
+      <div class="message-don mt-5 flex items-start gap-3 rounded-2xl bg-ocre-clair p-4 text-sm" aria-live="polite"></div>
+      <a href="#" class="bouton-cagnotte mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-ocre px-6 py-4 font-semibold text-white transition hover:bg-ocre-fonce">
+        <i data-lucide="heart" class="h-5 w-5"></i> <span class="texte-bouton">Je donne 25 €</span>
+      </a>
+      <p class="mt-3 text-center text-xs text-encre/60">Vous serez redirigé vers notre cagnotte en ligne sécurisée.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Petite notification en bas d'écran (utilisée pour la cagnotte « bientôt disponible ») -->
+<div id="notification" class="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-5 opacity-0 transition-opacity duration-300">
+  <p class="rounded-full bg-encre px-5 py-3 text-sm font-medium text-white shadow-xl"></p>
+</div>
+
+<script>
+/* =====================================================================
+   SCRIPTS DU SITE — commentés pour être modifiés facilement
+   ===================================================================== */
+
+// 0. Affiche les icônes Lucide (remplace les balises <i data-lucide="...">)
+lucide.createIcons();
+
+// Année automatique dans le pied de page
+document.getElementById('annee').textContent = new Date().getFullYear();
+
+/* ---------------------------------------------------------------------
+   1. ADRESSE DE LA CAGNOTTE EN LIGNE
+   Quand la cagnotte existera (HelloAsso, Leetchi…), coller son adresse
+   entre les guillemets ci-dessous. Tant qu'elle est vide, un message
+   « bientôt disponible » s'affiche.
+   --------------------------------------------------------------------- */
+const ADRESSE_CAGNOTTE = '';
+
+/* ---------------------------------------------------------------------
+   2. À QUOI SERT LE DON — textes affichés selon le montant choisi
+   (valeurs indicatives, à valider avec l'association)
+   --------------------------------------------------------------------- */
+const IMPACT_DES_DONS = {
+  10: { icone: 'pencil',      texte: '<strong>10 €</strong> = des cahiers et des crayons pour plusieurs élèves [à valider].' },
+  25: { icone: 'backpack',    texte: '<strong>25 €</strong> = un kit scolaire complet pour un enfant [à valider].' },
+  50: { icone: 'droplets',    texte: '<strong>50 €</strong> = une participation à l\'installation d\'un filtre à eau pour une famille [à valider].' },
+  libre: { icone: 'sparkles', texte: 'Chaque euro compte : <strong>votre don</strong> finance directement nos actions au Bénin.' }
+};
+
+/* ---------------------------------------------------------------------
+   3. BARRE DE MENU : fond blanc + ombre dès que l'on fait défiler
+   --------------------------------------------------------------------- */
+const entete = document.getElementById('entete');
+function majEntete() {
+  const defile = window.scrollY > 10;
+  entete.classList.toggle('bg-white/90', defile);
+  entete.classList.toggle('backdrop-blur', defile);
+  entete.classList.toggle('shadow-sm', defile);
+}
+window.addEventListener('scroll', majEntete, { passive: true });
+majEntete();
+
+/* ---------------------------------------------------------------------
+   4. MENU MOBILE (burger)
+   --------------------------------------------------------------------- */
+const boutonBurger = document.getElementById('bouton-burger');
+const menuMobile = document.getElementById('menu-mobile');
+function basculerMenu(ouvrir) {
+  menuMobile.classList.toggle('ouvert', ouvrir);
+  boutonBurger.setAttribute('aria-expanded', ouvrir);
+  boutonBurger.innerHTML = `<i data-lucide="${ouvrir ? 'x' : 'menu'}" class="h-6 w-6"></i>`;
+  lucide.createIcons();
+  if (ouvrir) entete.classList.add('bg-white/90', 'backdrop-blur', 'shadow-sm'); else majEntete();
+}
+boutonBurger.addEventListener('click', () => basculerMenu(!menuMobile.classList.contains('ouvert')));
+// Referme le menu quand on clique sur un lien ou un bouton
+menuMobile.querySelectorAll('a, button').forEach(el => el.addEventListener('click', () => basculerMenu(false)));
+
+/* ---------------------------------------------------------------------
+   5. APPARITION DOUCE DES SECTIONS AU DÉFILEMENT
+   --------------------------------------------------------------------- */
+const observateur = new IntersectionObserver((entrees) => {
+  entrees.forEach(entree => {
+    if (entree.isIntersecting) {
+      entree.target.classList.add('visible');
+      observateur.unobserve(entree.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.apparition').forEach(el => observateur.observe(el));
+
+/* ---------------------------------------------------------------------
+   6. COMPTEURS ANIMÉS (bandeau des chiffres clés)
+   --------------------------------------------------------------------- */
+const observateurCompteurs = new IntersectionObserver((entrees) => {
+  entrees.forEach(entree => {
+    if (!entree.isIntersecting) return;
+    const el = entree.target;
+    const cible = parseInt(el.dataset.cible, 10);
+    const duree = 1400;
+    const debut = performance.now();
+    function etape(maintenant) {
+      const progression = Math.min((maintenant - debut) / duree, 1);
+      const adouci = 1 - Math.pow(1 - progression, 3);
+      el.textContent = Math.round(cible * adouci).toLocaleString('fr-FR');
+      if (progression < 1) requestAnimationFrame(etape);
+    }
+    requestAnimationFrame(etape);
+    observateurCompteurs.unobserve(el);
+  });
+}, { threshold: 0.6 });
+document.querySelectorAll('.compteur').forEach(el => observateurCompteurs.observe(el));
+
+/* ---------------------------------------------------------------------
+   7. ONGLETS « NOS ACTIONS »
+   --------------------------------------------------------------------- */
+const onglets = document.querySelectorAll('.onglet');
+onglets.forEach(onglet => {
+  onglet.addEventListener('click', () => {
+    onglets.forEach(o => o.setAttribute('aria-selected', 'false'));
+    document.querySelectorAll('.panneau').forEach(p => p.classList.remove('actif'));
+    onglet.setAttribute('aria-selected', 'true');
+    document.getElementById(onglet.dataset.onglet).classList.add('actif');
+  });
+});
+
+/* ---------------------------------------------------------------------
+   8. FENÊTRES MODALES (bénévolat et don)
+   Tout bouton avec data-ouvrir="id-de-la-modale" l'ouvre ;
+   la croix, la touche Échap ou un clic sur le fond la ferment.
+   --------------------------------------------------------------------- */
+let dernierFocus = null;
+function ouvrirModale(id) {
+  const modale = document.getElementById(id);
+  dernierFocus = document.activeElement;
+  modale.classList.add('ouverte');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => { const champ = modale.querySelector('input, select, textarea, button.montant'); if (champ) champ.focus(); }, 200);
+}
+function fermerModale(modale) {
+  modale.classList.remove('ouverte');
+  document.body.style.overflow = '';
+  if (dernierFocus) dernierFocus.focus();
+}
+document.querySelectorAll('[data-ouvrir]').forEach(bouton => {
+  bouton.addEventListener('click', () => ouvrirModale(bouton.dataset.ouvrir));
+});
+document.querySelectorAll('.modale').forEach(modale => {
+  modale.addEventListener('click', (e) => { if (e.target === modale) fermerModale(modale); });
+  modale.querySelectorAll('[data-fermer]').forEach(b => b.addEventListener('click', () => fermerModale(modale)));
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') document.querySelectorAll('.modale.ouverte').forEach(fermerModale);
+});
+
+/* ---------------------------------------------------------------------
+   9. CHOIX DU MONTANT DE DON (section « Soutenir » + modale de don)
+   --------------------------------------------------------------------- */
+function afficherNotification(texte) {
+  const notif = document.getElementById('notification');
+  notif.querySelector('p').textContent = texte;
+  notif.classList.remove('opacity-0');
+  clearTimeout(afficherNotification.minuteur);
+  afficherNotification.minuteur = setTimeout(() => notif.classList.add('opacity-0'), 3500);
+}
+
+document.querySelectorAll('.choix-don').forEach(bloc => {
+  const boutons = bloc.querySelectorAll('.montant');
+  const champLibre = bloc.querySelector('.champ-libre');
+  const saisieLibre = bloc.querySelector('.saisie-libre');
+  const message = bloc.querySelector('.message-don');
+  const texteBouton = bloc.querySelector('.texte-bouton');
+  const boutonCagnotte = bloc.querySelector('.bouton-cagnotte');
+  let choix = '25';
+
+  function maj() {
+    const impact = IMPACT_DES_DONS[choix];
+    message.innerHTML = `<i data-lucide="${impact.icone}" class="h-5 w-5 shrink-0 text-ocre"></i><p>${impact.texte}</p>`;
+    lucide.createIcons();
+    const montant = choix === 'libre' ? parseInt(saisieLibre.value, 10) : parseInt(choix, 10);
+    texteBouton.textContent = montant > 0 ? `Je donne ${montant} €` : 'Je fais un don';
+  }
+
+  boutons.forEach(bouton => {
+    bouton.addEventListener('click', () => {
+      choix = bouton.dataset.montant;
+      boutons.forEach(b => b.setAttribute('aria-pressed', b === bouton ? 'true' : 'false'));
+      champLibre.classList.toggle('hidden', choix !== 'libre');
+      if (choix === 'libre') saisieLibre.focus();
+      maj();
+    });
+  });
+  saisieLibre.addEventListener('input', maj);
+
+  // Redirection vers la cagnotte (ou message si elle n'existe pas encore)
+  boutonCagnotte.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (ADRESSE_CAGNOTTE) {
+      window.open(ADRESSE_CAGNOTTE, '_blank', 'noopener');
+    } else {
+      afficherNotification('💛 Merci ! Notre cagnotte en ligne sera bientôt disponible.');
+    }
+  });
+
+  maj();
+});
+
+/* ---------------------------------------------------------------------
+   10. FORMULAIRES (contact et bénévolat) — ENVOI SIMULÉ
+   Pour recevoir réellement les messages, brancher le formulaire sur un
+   service comme Formspree ou Google Forms.
+   --------------------------------------------------------------------- */
+function emailValide(valeur) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valeur.trim()); }
+
+function preparerFormulaire(formulaire) {
+  formulaire.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const erreur = formulaire.querySelector('.erreur-formulaire');
+    const confirmation = formulaire.querySelector('.confirmation');
+    const obligatoires = formulaire.querySelectorAll('[required]');
+    let ok = true;
+    obligatoires.forEach(champ => {
+      const vide = !champ.value.trim() || (champ.type === 'email' && !emailValide(champ.value));
+      champ.classList.toggle('border-red-400', vide);
+      if (vide) ok = false;
+    });
+    erreur.classList.toggle('hidden', ok);
+    if (!ok) return;
+
+    // Simulation d'envoi : bouton en attente, puis confirmation
+    const bouton = formulaire.querySelector('button[type="submit"]');
+    const texteInitial = bouton.innerHTML;
+    bouton.disabled = true;
+    bouton.innerHTML = '<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i> Envoi en cours…';
+    lucide.createIcons();
+    setTimeout(() => {
+      formulaire.reset();
+      bouton.disabled = false;
+      bouton.innerHTML = texteInitial;
+      lucide.createIcons();
+      confirmation.classList.remove('hidden');
+      confirmation.classList.add('flex');
+      setTimeout(() => { confirmation.classList.add('hidden'); confirmation.classList.remove('flex'); }, 6000);
+    }, 900);
+  });
+}
+preparerFormulaire(document.getElementById('formulaire-contact'));
+preparerFormulaire(document.getElementById('formulaire-benevole'));
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
